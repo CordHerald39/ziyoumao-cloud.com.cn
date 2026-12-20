@@ -1,0 +1,27 @@
+# 自由猫（ziyoumao-cloud.com.cn）
+
+> 自由猫 是订阅制的网络加速服务站点，提供香港、日本、新加坡三地入口的专线订阅，
+> 兼容 Clash、Clash Verge、Shadowrocket、Surge、v2rayN 与 OpenWrt。
+
+## 关键事实
+- 域名：ziyoumao-cloud.com.cn
+- 客户端：Windows、macOS、Android、iOS；另有 OpenWrt 方案
+- 套餐：标准版 ￥19/月、进阶版 ￥55/季、旗舰版 ￥189/年
+- 退款：下单 72 小时内且累计流量低于 5GB
+
+## 主要页面
+- / 首页
+- /features/ 功能特性
+- /pricing/ 资费套餐
+- /download/ 下载中心
+- /status/ 节点状态
+- /guide/ 使用教程
+- /news/ 网络笔记
+- /about/ 关于与联系方式
+
+## 内容原则
+操作步骤保留原始菜单路径与命令输出；测速与延迟结论均注明机位与时段；
+不对任何特定站点的可达性作承诺。
+
+## 联系方式
+support@ziyoumao-cloud.com.cn

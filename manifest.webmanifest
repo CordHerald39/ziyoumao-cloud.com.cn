@@ -1,0 +1,22 @@
+{
+  "name": "自由猫 Ziyoumao",
+  "short_name": "自由猫",
+  "description": "自由猫官方站点，客户端下载、节点状态与网络笔记。",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a1a30",
+  "theme_color": "#0a1a30",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

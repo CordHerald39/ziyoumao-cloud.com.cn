@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>DNS 被干扰之后的四段排查法 - 自由猫网络笔记</title>
+<meta name="description" content="把链路拆成四段逐段验证：网卡、TUN、入口、落地。每段都给出命令和预期输出。本页汇总相关要点、操作步骤与常见问题，方便快速查阅。">
+<meta name="keywords" content="DNS 被干扰之后的四段排查法,自由猫,排障记录">
+<meta name="author" content="自由猫官方站点（ziyoumao-cloud.com.cn）">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#0a1a30">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://ziyoumao-cloud.com.cn/news/dns-troubleshoot/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="自由猫">
+<meta property="og:title" content="DNS 被干扰之后的四段排查法 - 自由猫网络笔记">
+<meta property="og:description" content="把链路拆成四段逐段验证：网卡、TUN、入口、落地。每段都给出命令和预期输出。">
+<meta property="og:url" content="https://ziyoumao-cloud.com.cn/news/dns-troubleshoot/">
+<meta property="og:image" content="https://ziyoumao-cloud.com.cn/assets/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="DNS 被干扰之后的四段排查法 - 自由猫网络笔记">
+<meta name="twitter:description" content="把链路拆成四段逐段验证：网卡、TUN、入口、落地。每段都给出命令和预期输出。">
+<meta name="twitter:image" content="https://ziyoumao-cloud.com.cn/assets/icon-512.png">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-192.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"DNS 被干扰之后的四段排查法","author":{"@type":"Organization","name":"自由猫运维组"},"publisher":{"@type":"Organization","name":"自由猫"},"inLanguage":"zh-CN","mainEntityOfPage":"https://ziyoumao-cloud.com.cn/news/dns-troubleshoot/"}</script>
+</head>
+<body>
+<header class="site-head">
+  <div class="top-ad-bar" role="complementary" aria-label="站点公告">
+  <span class="ad-tag">广告</span>
+  <p class="top-ad-text">新用户注册即可领取 3 天专线体验与 5GB 试用流量，<b>自由猫</b>港日新三地入口同步开放。</p>
+  <a class="top-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="top-ad-close" type="button" aria-label="关闭公告">×</button>
+</div>
+  <nav class="nav" aria-label="主导航"><div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="自由猫官方站点首页"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">自由猫<i>Ziyoumao</i></span></a>
+    <div class="nav-links" id="navLinks"><a href="/">首页</a><a href="../../features/">功能特性</a><a href="../../pricing/">资费套餐</a><a href="../../download/">下载中心</a><a href="../../status/">节点状态</a><a href="../../guide/">使用教程</a><a href="../../news/">网络笔记</a><a href="../../about/">关于</a></div>
+    <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+  </div></nav>
+</header>
+<main id="main">
+<div class="page-head"><div class="wrap"><div class="crumb" style="padding-top:0"><a href="/">首页</a> / <a href="../../news/">网络笔记</a> / 排障记录</div><h1>DNS 被干扰之后的四段排查法</h1><p>把链路拆成四段逐段验证：网卡、TUN、入口、落地。每段都给出命令和预期输出。</p></div></div><section class="section"><div class="wrap"><p class="note info">这篇是一个完整的诊断流程，从发现 DNS 被污染开始，到确认走通结束。每一步都附带命令和预期输出，照着做基本不用猜。</p>
+<h2>一、先确认是不是 DNS 的问题</h2>
+<p>症状很有辨识度：网页一直转圈但最终超时，或者直接跳到运营商提示页；换个网络环境（比如切到手机热点）就正常。前者是解析被拦，后者是解析结果被替换成了错误地址。</p>
+<p>确认方法只有一步：解析同一个域名两次，一次用本地默认 DNS，一次用可信的加密 DNS，比较结果。如果两者返回的 IP 完全不同，基本可以确定是解析被干预。</p>
+
+<pre class="code"># 用本地默认 DNS 解析
+nslookup example.com
+
+# 用加密 DNS 解析（走 DoH，UDP 53 被拦也能用）
+curl -s -H 'accept: application/dns-json' \
+  'https://1.1.1.1/dns-query?name=example.com&type=A'
+
+# Linux / macOS 上也可以直接指定上游
+dig @1.1.1.1 example.com +short</pre>
+<h2>二、客户端内置 DNS 的两种模式</h2>
+<p>自由猫 的客户端内有两种 DNS 处理方式：一种是让系统 DNS 继续工作，客户端只做流量转发；另一种是把 DNS 查询也接管过来，由客户端统一发给加密上游。</p>
+<p>第一种模式配置简单，但如果本地 DNS 本身被污染，污染结果会被原样带进代理链路，表现就是「代理生效了但某些域名还是打不开」。第二种模式能绕开这个问题，但需要确认客户端的 TUN 层确实接管了 53 端口，否则查询会绕过客户端直连出去。</p>
+<p>判断是否接管成功的办法：开着客户端执行一次 dig，看返回的 DNS 服务器地址是不是客户端自己。这个地址通常是环回段里的某个内网地址。</p>
+
+<h2>三、按链路顺序排查</h2>
+<p>把整条链路拆成四段：本地网卡 → 客户端 TUN → 入口服务器 → 落地点。逐段验证比整体猜测快得多。</p>
+<p>第一段，看网卡是否正常：能不能 ping 通网关。第二段，看 TUN 是否接管：路由表里默认路由指向的是不是 TUN 设备。第三段，看入口是否可达：用手动指定 IP 的方式测试入口端口。第四段，看落地质量：在客户端里换一个落地节点对比。</p>
+<p>任何一段不通，问题就锁定在那一段，不用再往下看。这个方法的唯一要求是每段的验证手段要独立，不能用上一步的结果去推断下一步。</p>
+
+<h2>四、常见的三个误判</h2>
+<p>误判一：把 CDN 回源慢当成解析被污染。CDN 节点分配到了远端机房时，首次访问会明显变慢，但第二次就正常了。判断依据是「首次慢、后续快」，而污染是「一直都慢」。</p>
+<p>误判二：把浏览器的 DNS 缓存当成没生效。改完 DNS 设置后，浏览器里旧域名仍然用旧结果。清缓存或换个无痕窗口再试。</p>
+<p>误判三：把 MTU 问题当成丢包。大包过不去、小包正常，表现就是网页能打开但图片加载一半卡住。改小 MTU 立刻就能验证。</p>
+
+<h2>五、稳定之后的维护</h2>
+<p>DNS 处理一旦调通，后面真正要维护的只有两件事：加密上游的可达性，以及本地缓存的清理策略。前者建议配两个不同厂商的上游做备份，后者交给客户端自动处理，不要手动干预。</p>
+</div></section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div>
+        <p class="col-title">自由猫 · Ziyoumao</p>
+        <p>自由猫（ziyoumao-cloud.com.cn）面向跨境办公、海外游戏与流媒体访问场景，提供香港、日本、新加坡入口的专线订阅，兼容 Clash、Clash Verge、Shadowrocket、Surge、v2rayN 与 OpenWrt。</p>
+        <p class="small">工单邮箱：support@ziyoumao-cloud.com.cn<br>站点域名：ziyoumao-cloud.com.cn</p>
+      </div>
+      <div><p class="col-title">产品</p><ul>
+        <li><a href="../../download/">全平台下载</a></li>
+        <li><a href="../../features/">功能特性</a></li>
+        <li><a href="../../pricing/">资费套餐</a></li>
+        <li><a href="../../status/">节点状态</a></li>
+      </ul></div>
+      <div><p class="col-title">支持</p><ul>
+        <li><a href="../../guide/">新手接入指南</a></li>
+        <li><a href="../../news/">网络笔记</a></li>
+        <li><a href="../../about/">关于我们</a></li>
+        <li><a href="../../about/#contact">联系我们</a></li>
+      </ul></div>
+      <div><p class="col-title">站点</p><ul>
+        <li><a href="../../sitemap.xml">网站地图</a></li>
+        <li><a href="../../robots.txt">robots.txt</a></li>
+        <li><a href="../../llms.txt">llms.txt</a></li>
+        <li><a href="../../404.html">站点导航</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> 自由猫 ziyoumao-cloud.com.cn　页面所载延迟与测速数据均来自本站运维组自测记录，实际结果随机位与时段浮动。</span>
+      <span><a href="../../sitemap.xml">网站地图</a> · <a href="../../robots.txt">robots</a> · <a href="../../llms.txt">llms</a></span>
+    </div>
+  </div>
+</footer>
+<button class="to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="float-ad" role="complementary" aria-label="悬浮广告">
+  <button class="float-ad-close" type="button" aria-label="关闭悬浮广告">×</button>
+  <a class="float-ad-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+    <span class="float-ad-tag">广告</span>
+    <b>自由猫 · 3 天免费体验</b>
+    <i>专线节点，注册即领 →</i>
+  </a>
+</div>
+<div class="popup-mask" aria-hidden="true"></div>
+<div class="popup-ad" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="../../assets/ad-popup.png" alt="Clash 机场推荐广告" referrerpolicy="no-referrer" data-fb="1" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="../../assets/main.js" defer></script>
+</body>
+</html>

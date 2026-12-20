@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>自由猫网络笔记 - 排障与配置长文合集</title>
+<meta name="description" content="自由猫 运维组网络笔记合集：订阅导入、分流规则、DNS 污染排查、路由器旁路由与测速方法的长文记录。本页汇总相关要点、操作步骤与常见问题，方便快速查阅。">
+<meta name="keywords" content="自由猫排障,自由猫配置,自由猫笔记">
+<meta name="author" content="自由猫官方站点（ziyoumao-cloud.com.cn）">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#0a1a30">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://ziyoumao-cloud.com.cn/news/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自由猫">
+<meta property="og:title" content="自由猫网络笔记 - 排障与配置长文合集">
+<meta property="og:description" content="自由猫 运维组网络笔记合集：订阅导入、分流规则、DNS 污染排查、路由器旁路由与测速方法的长文记录。">
+<meta property="og:url" content="https://ziyoumao-cloud.com.cn/news/">
+<meta property="og:image" content="https://ziyoumao-cloud.com.cn/assets/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="自由猫网络笔记 - 排障与配置长文合集">
+<meta name="twitter:description" content="自由猫 运维组网络笔记合集：订阅导入、分流规则、DNS 污染排查、路由器旁路由与测速方法的长文记录。">
+<meta name="twitter:image" content="https://ziyoumao-cloud.com.cn/assets/icon-512.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icon-192.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="../sitemap.xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="top-ad-bar" role="complementary" aria-label="站点公告">
+  <span class="ad-tag">广告</span>
+  <p class="top-ad-text">新用户注册即可领取 3 天专线体验与 5GB 试用流量，<b>自由猫</b>港日新三地入口同步开放。</p>
+  <a class="top-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="top-ad-close" type="button" aria-label="关闭公告">×</button>
+</div>
+  <nav class="nav" aria-label="主导航"><div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="自由猫官方站点首页"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">自由猫<i>Ziyoumao</i></span></a>
+    <div class="nav-links" id="navLinks"><a href="/">首页</a><a href="../features/">功能特性</a><a href="../pricing/">资费套餐</a><a href="../download/">下载中心</a><a href="../status/">节点状态</a><a href="../guide/">使用教程</a><a href="../news/" aria-current="page">网络笔记</a><a href="../about/">关于</a></div>
+    <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+  </div></nav>
+</header>
+<main id="main">
+<div class="page-head"><div class="wrap"><h1>网络笔记</h1><p>自由猫 运维组长期记录的排障过程与配置说明，按发布时间倒序。</p></div></div>
+<section class="section"><div class="wrap"><div class="grid g2"><div class="card"><span class="tag">方案对比</span><h2><a href="../news/router-sidecar/">把代理放到路由器上：旁路由方案的成本与边界</a></h2><p>旁路由和主路由的取舍，回程路由的关键配置，以及转发性能会在哪里先撞墙。</p></div><div class="card"><span class="tag">使用技巧</span><h3><a href="../news/volume-guide/">月度流量总是不够用？先看这五个出口</a></h3><p>从系统更新、云盘同步、直播后台三个方向逐项核对，找出被忽略的下行消耗。</p></div><div class="card"><span class="tag">排障记录</span><h3><a href="../news/dns-troubleshoot/">DNS 被干扰之后的四段排查法</a></h3><p>把链路拆成四段逐段验证：网卡、TUN、入口、落地。每段都给出命令和预期输出。</p></div><div class="card"><span class="tag">操作记录</span><h3><a href="../news/subscription-import/">订阅链接导入客户端：完整步骤与两个踩坑记录</a></h3><p>从复制订阅链接到确认生效，中间遇到时间不同步与 IPv6 优先两个问题，逐个说明定位过程。</p></div><div class="card"><span class="tag">测速方法</span><h3><a href="../news/speedtest-method/">为什么你的测速结果没有参考价值</a></h3><p>测速只测了最后一段路径。固定四个变量、连续三天三时段，才谈得上结论。</p></div></div></div></section>
+<section data-seo-expand="1" class="section"><div class="wrap"><h2 style="margin-top:32px">这些记录是怎么来的</h2>
+<p>本栏目不写招募文案，只写能复现的过程：每一篇都有明确的测试环境、操作命令与预期输出，结论后面附上判断依据。读这些内容时，建议先看每篇开头的“环境与时段”，再决定结论是否适用于你的场景。</p><h3 style="margin-top:22px">阅读顺序建议</h3><div class="table-wrap"><table><thead><tr><th>你的问题</th><th>建议先读</th></tr></thead><tbody><tr><td>刚拿到订阅，不知道怎么导入</td><td>订阅链接导入客户端的完整步骤</td></tr><tr><td>能连上但国内网站变慢</td><td>分流规则的写法与作用域顺序</td></tr><tr><td>测速数字忽高忽低</td><td>测速结果为什么没有参考价值</td></tr><tr><td>月度流量总是不够</td><td>流量消耗的五个常见出口</td></tr><tr><td>某些站点打不开或很慢</td><td>DNS 排查的四段验证法</td></tr></tbody></table></div><h3 style="margin-top:22px">结论的适用边界</h3><ul><li>延迟与丢包结论绑定具体机位与时段，换一个城市、换一家运营商，数值会系统性偏移。</li><li>客户端菜单名称会随版本变化，文中标注了测试时的版本号，版本差异处已单独说明。</li><li>涉及第三方服务的可用性描述只代表测试当次的结果，不构成长期承诺。</li></ul><p>如果某一篇的结论与你的实际体验不一致，优先按文中给出的验证步骤自查一遍；仍然对不上，把时间段与复现步骤发到工单，维护者会把新情况合并进对应的文档。</p></div></section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div>
+        <p class="col-title">自由猫 · Ziyoumao</p>
+        <p>自由猫（ziyoumao-cloud.com.cn）面向跨境办公、海外游戏与流媒体访问场景，提供香港、日本、新加坡入口的专线订阅，兼容 Clash、Clash Verge、Shadowrocket、Surge、v2rayN 与 OpenWrt。</p>
+        <p class="small">工单邮箱：support@ziyoumao-cloud.com.cn<br>站点域名：ziyoumao-cloud.com.cn</p>
+      </div>
+      <div><p class="col-title">产品</p><ul>
+        <li><a href="../download/">全平台下载</a></li>
+        <li><a href="../features/">功能特性</a></li>
+        <li><a href="../pricing/">资费套餐</a></li>
+        <li><a href="../status/">节点状态</a></li>
+      </ul></div>
+      <div><p class="col-title">支持</p><ul>
+        <li><a href="../guide/">新手接入指南</a></li>
+        <li><a href="../news/">网络笔记</a></li>
+        <li><a href="../about/">关于我们</a></li>
+        <li><a href="../about/#contact">联系我们</a></li>
+      </ul></div>
+      <div><p class="col-title">站点</p><ul>
+        <li><a href="../sitemap.xml">网站地图</a></li>
+        <li><a href="../robots.txt">robots.txt</a></li>
+        <li><a href="../llms.txt">llms.txt</a></li>
+        <li><a href="../404.html">站点导航</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> 自由猫 ziyoumao-cloud.com.cn　页面所载延迟与测速数据均来自本站运维组自测记录，实际结果随机位与时段浮动。</span>
+      <span><a href="../sitemap.xml">网站地图</a> · <a href="../robots.txt">robots</a> · <a href="../llms.txt">llms</a></span>
+    </div>
+  </div>
+</footer>
+<button class="to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="float-ad" role="complementary" aria-label="悬浮广告">
+  <button class="float-ad-close" type="button" aria-label="关闭悬浮广告">×</button>
+  <a class="float-ad-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+    <span class="float-ad-tag">广告</span>
+    <b>自由猫 · 3 天免费体验</b>
+    <i>专线节点，注册即领 →</i>
+  </a>
+</div>
+<div class="popup-mask" aria-hidden="true"></div>
+<div class="popup-ad" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="../assets/ad-popup.png" alt="Clash 机场推荐广告" referrerpolicy="no-referrer" data-fb="1" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/main.js" defer></script>
+</body>
+</html>

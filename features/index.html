@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>自由猫功能特性 - 分流、DNS 与链路优化说明</title>
+<meta name="description" content="自由猫 的功能清单与平台能力对照：TUN 接管、进程级分流、加密 DNS、订阅自动更新与延迟排序，逐条说明触发条件与验证方式。">
+<meta name="keywords" content="自由猫功能,自由猫特性,分流规则,TUN 模式,DNS 防污染">
+<meta name="author" content="自由猫官方站点（ziyoumao-cloud.com.cn）">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#0a1a30">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://ziyoumao-cloud.com.cn/features/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="自由猫">
+<meta property="og:title" content="自由猫功能特性 - 分流、DNS 与链路优化说明">
+<meta property="og:description" content="自由猫 的功能清单与平台能力对照：TUN 接管、进程级分流、加密 DNS、订阅自动更新与延迟排序，逐条说明触发条件与验证方式。">
+<meta property="og:url" content="https://ziyoumao-cloud.com.cn/features/">
+<meta property="og:image" content="https://ziyoumao-cloud.com.cn/assets/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="自由猫功能特性 - 分流、DNS 与链路优化说明">
+<meta name="twitter:description" content="自由猫 的功能清单与平台能力对照：TUN 接管、进程级分流、加密 DNS、订阅自动更新与延迟排序，逐条说明触发条件与验证方式。">
+<meta name="twitter:image" content="https://ziyoumao-cloud.com.cn/assets/icon-512.png">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/icon-192.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="../sitemap.xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="top-ad-bar" role="complementary" aria-label="站点公告">
+  <span class="ad-tag">广告</span>
+  <p class="top-ad-text">新用户注册即可领取 3 天专线体验与 5GB 试用流量，<b>自由猫</b>港日新三地入口同步开放。</p>
+  <a class="top-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="top-ad-close" type="button" aria-label="关闭公告">×</button>
+</div>
+  <nav class="nav" aria-label="主导航"><div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="自由猫官方站点首页"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">自由猫<i>Ziyoumao</i></span></a>
+    <div class="nav-links" id="navLinks"><a href="/">首页</a><a href="../features/" aria-current="page">功能特性</a><a href="../pricing/">资费套餐</a><a href="../download/">下载中心</a><a href="../status/">节点状态</a><a href="../guide/">使用教程</a><a href="../news/">网络笔记</a><a href="../about/">关于</a></div>
+    <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+  </div></nav>
+</header>
+<main id="main">
+<div class="page-head"><div class="wrap"><h1>自由猫 功能特性</h1><p>把「能不能连上、连上稳不稳、切走会不会断」拆成可验证的条目，每条都写明触发条件与观测方式。</p></div></div>
+<section class="section"><div class="wrap"><div class="grid g2"><div class="card" data-reveal><h2>入口探测与自动选路</h2><p>客户端启动时对全部入口做一次全量探测，之后每 5 分钟增量探测。判定逻辑是：连续三次握手耗时超出当前入口 1.4 倍即触发切换，切换目标为当前探测结果中最优的一条。整个过程不重建已有 TCP 连接。</p></div><div class="card" data-reveal><h3>DNS 处理策略</h3><p>默认接管 53 端口，查询发往加密上游；上游不可达时按顺序回落。若本地存在公网 IPv6 而入口仅支持 IPv4，建议在设置里把解析策略改为 IPv4 优先。</p></div><div class="card" data-reveal><h3>TUN 与系统代理的区别</h3><p>TUN 模式在网卡层接管流量，能覆盖不认系统代理的程序（游戏、命令行工具、部分桌面应用）；系统代理模式只对遵循代理设置的程序生效，但不需要管理员权限。</p></div><div class="card" data-reveal><h3>规则优先级</h3><p>匹配顺序为域名精确 → 域名后缀 → 域名关键词 → IP 段 → 兜底，命中即停。规则超过 300 条时建议拆成多个策略组，避免单个文件过大导致启动变慢。</p></div><div class="card" data-reveal><h3>订阅更新</h3><p>桌面端每 6 小时拉取一次，移动端 6 小时，路由器 12 小时。客户端保留最近一次成功拉取的配置，拉取失败不会把现有配置清空。</p></div><div class="card" data-reveal><h3>流量统计</h3><p>只统计下行流量，上行不计费。统计粒度到天，当月未用完的流量不累积。客户端与站内控制台的数字存在最多 10 分钟的同步延迟。</p></div></div></div></section>
+<section class="section alt"><div class="wrap">
+  <div class="sec-head"><h2>客户端能力对照</h2><p>同一账号在不同平台上的能力差异，选型前建议先看这张表。</p></div>
+  <div class="table-wrap"><table>
+  <thead><tr><th>能力</th><th>Windows</th><th>macOS</th><th>Android</th><th>iOS</th><th>OpenWrt</th></tr></thead>
+  <tbody>
+  <tr><td>TUN 全局接管</td><td class="ok">支持</td><td class="ok">支持</td><td class="ok">支持</td><td class="ok">支持</td><td class="ok">支持</td></tr>
+  <tr><td>进程级分流</td><td class="ok">支持</td><td class="ok">支持</td><td>按应用</td><td>按应用</td><td>按域名</td></tr>
+  <tr><td>订阅自动更新</td><td class="ok">6 小时</td><td class="ok">6 小时</td><td class="ok">6 小时</td><td class="ok">6 小时</td><td class="ok">12 小时</td></tr>
+  <tr><td>实时延迟排序</td><td class="ok">支持</td><td class="ok">支持</td><td class="ok">支持</td><td>部分</td><td>脚本</td></tr>
+  <tr><td>流量统计</td><td class="ok">支持</td><td class="ok">支持</td><td class="ok">支持</td><td>APP 内</td><td>外部</td></tr>
+  </tbody></table></div>
+</div></section>
+<section data-seo-expand="1" class="section"><div class="wrap"><h2 style="margin-top:32px">这些能力在什么条件下才成立</h2>
+<p>功能列表描述的是设计目标，实际表现取决于线路、客户端版本与本地网络三项条件。下面把每项能力背后的前提条件写清楚，便于判断你的场景能否享受到。</p><div class="table-wrap"><table><thead><tr><th>能力</th><th>成立的前提</th><th>不满足时的典型表现</th></tr></thead><tbody><tr><td>多端同时在线</td><td>设备名额未超限、订阅已同步</td><td>新设备登录后旧设备被挤下线</td></tr><tr><td>分流不绕路</td><td>规则库为最新、模式选择正确</td><td>国内站点也走了代理，延迟上升</td></tr><tr><td>低延迟入口</td><td>本地运营商与入口之间链路正常</td><td>同一条线路在不同运营商差异明显</td></tr><tr><td>断线自动重连</td><td>客户端保持后台运行权限</td><td>休眠唤醒后需要手动重连</td></tr></tbody></table></div><h3 style="margin-top:22px">如何验证一条功能是否真的生效</h3><ul><li>用同一台设备、同一时段做前后对比，避免把网络波动当成功能差异。</li><li>只改变一个变量（模式、规则或节点），确认现象随之变化。</li><li>把结果记录下来，包括时间、客户端版本与运营商，便于后续复现。</li></ul><p>任何功能都受物理链路约束：本地带宽、国际出口拥塞、目标服务器性能，三者中的任何一项都会成为上限。功能优化的空间在于选择更合适的路径，而不在于突破这些上限。</p></div></section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div>
+        <p class="col-title">自由猫 · Ziyoumao</p>
+        <p>自由猫（ziyoumao-cloud.com.cn）面向跨境办公、海外游戏与流媒体访问场景，提供香港、日本、新加坡入口的专线订阅，兼容 Clash、Clash Verge、Shadowrocket、Surge、v2rayN 与 OpenWrt。</p>
+        <p class="small">工单邮箱：support@ziyoumao-cloud.com.cn<br>站点域名：ziyoumao-cloud.com.cn</p>
+      </div>
+      <div><p class="col-title">产品</p><ul>
+        <li><a href="../download/">全平台下载</a></li>
+        <li><a href="../features/">功能特性</a></li>
+        <li><a href="../pricing/">资费套餐</a></li>
+        <li><a href="../status/">节点状态</a></li>
+      </ul></div>
+      <div><p class="col-title">支持</p><ul>
+        <li><a href="../guide/">新手接入指南</a></li>
+        <li><a href="../news/">网络笔记</a></li>
+        <li><a href="../about/">关于我们</a></li>
+        <li><a href="../about/#contact">联系我们</a></li>
+      </ul></div>
+      <div><p class="col-title">站点</p><ul>
+        <li><a href="../sitemap.xml">网站地图</a></li>
+        <li><a href="../robots.txt">robots.txt</a></li>
+        <li><a href="../llms.txt">llms.txt</a></li>
+        <li><a href="../404.html">站点导航</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> 自由猫 ziyoumao-cloud.com.cn　页面所载延迟与测速数据均来自本站运维组自测记录，实际结果随机位与时段浮动。</span>
+      <span><a href="../sitemap.xml">网站地图</a> · <a href="../robots.txt">robots</a> · <a href="../llms.txt">llms</a></span>
+    </div>
+  </div>
+</footer>
+<button class="to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="float-ad" role="complementary" aria-label="悬浮广告">
+  <button class="float-ad-close" type="button" aria-label="关闭悬浮广告">×</button>
+  <a class="float-ad-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+    <span class="float-ad-tag">广告</span>
+    <b>自由猫 · 3 天免费体验</b>
+    <i>专线节点，注册即领 →</i>
+  </a>
+</div>
+<div class="popup-mask" aria-hidden="true"></div>
+<div class="popup-ad" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="../assets/ad-popup.png" alt="Clash 机场推荐广告" referrerpolicy="no-referrer" data-fb="1" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="../assets/main.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>把代理放到路由器上：旁路由方案的成本与边界 - 自由猫网络笔记</title>
+<meta name="description" content="旁路由和主路由的取舍，回程路由的关键配置，以及转发性能会在哪里先撞墙。本页汇总相关要点、操作步骤与常见问题，方便快速查阅。">
+<meta name="keywords" content="把代理放到路由器上：旁路由方案的成本与边界,自由猫,方案对比">
+<meta name="author" content="自由猫官方站点（ziyoumao-cloud.com.cn）">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#0a1a30">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://ziyoumao-cloud.com.cn/news/router-sidecar/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="自由猫">
+<meta property="og:title" content="把代理放到路由器上：旁路由方案的成本与边界 - 自由猫网络笔记">
+<meta property="og:description" content="旁路由和主路由的取舍，回程路由的关键配置，以及转发性能会在哪里先撞墙。">
+<meta property="og:url" content="https://ziyoumao-cloud.com.cn/news/router-sidecar/">
+<meta property="og:image" content="https://ziyoumao-cloud.com.cn/assets/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="把代理放到路由器上：旁路由方案的成本与边界 - 自由猫网络笔记">
+<meta name="twitter:description" content="旁路由和主路由的取舍，回程路由的关键配置，以及转发性能会在哪里先撞墙。">
+<meta name="twitter:image" content="https://ziyoumao-cloud.com.cn/assets/icon-512.png">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-192.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"把代理放到路由器上：旁路由方案的成本与边界","author":{"@type":"Organization","name":"自由猫运维组"},"publisher":{"@type":"Organization","name":"自由猫"},"inLanguage":"zh-CN","mainEntityOfPage":"https://ziyoumao-cloud.com.cn/news/router-sidecar/"}</script>
+</head>
+<body>
+<header class="site-head">
+  <div class="top-ad-bar" role="complementary" aria-label="站点公告">
+  <span class="ad-tag">广告</span>
+  <p class="top-ad-text">新用户注册即可领取 3 天专线体验与 5GB 试用流量，<b>自由猫</b>港日新三地入口同步开放。</p>
+  <a class="top-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="top-ad-close" type="button" aria-label="关闭公告">×</button>
+</div>
+  <nav class="nav" aria-label="主导航"><div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="自由猫官方站点首页"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">自由猫<i>Ziyoumao</i></span></a>
+    <div class="nav-links" id="navLinks"><a href="/">首页</a><a href="../../features/">功能特性</a><a href="../../pricing/">资费套餐</a><a href="../../download/">下载中心</a><a href="../../status/">节点状态</a><a href="../../guide/">使用教程</a><a href="../../news/">网络笔记</a><a href="../../about/">关于</a></div>
+    <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+  </div></nav>
+</header>
+<main id="main">
+<div class="page-head"><div class="wrap"><div class="crumb" style="padding-top:0"><a href="/">首页</a> / <a href="../../news/">网络笔记</a> / 方案对比</div><h1>把代理放到路由器上：旁路由方案的成本与边界</h1><p>旁路由和主路由的取舍，回程路由的关键配置，以及转发性能会在哪里先撞墙。</p></div></div><section class="section"><div class="wrap"><p class="note info">这篇讲路由器侧的做法：为什么要把代理放到路由器上、怎么放、以及放上去之后会遇到哪些只有路由器才会有的问题。</p>
+<h2>一、先想清楚要不要放到路由器</h2>
+<p>把代理放到路由器的唯一好处是「全屋设备统一出口」：电视盒子、游戏主机、智能音箱这些装不了客户端的设备也能走代理。代价是所有流量都要经过一台性能有限的设备，转发能力上限会变成整个网络的上限。</p>
+<p>判断标准很简单：家里有没有装不了客户端的设备，且这些设备确实需要走代理。如果答案是没有，就不用折腾路由器，桌面端客户端更稳也更好排查。</p>
+
+<h2>二、旁路由 vs 主路由</h2>
+<p>主路由方案是把代理直接跑在拨号的那台设备上，优点是没有额外一跳、延迟最低，缺点是刷机失败会导致全家断网，恢复成本高。</p>
+<p>旁路由方案是保留原来那台做主路由，另插一台设备跑代理，把这台设备的网关地址通过 DHCP 下发给需要走代理的设备。优点是可以随时摘掉旁路由恢复原状，缺点是所有流量多了一跳，且配置错了容易出现「回程不对称」导致连不通。</p>
+<p>实操建议：第一次做先选旁路由。等确认稳定了，再考虑要不要合并到主路由上。</p>
+
+<h2>三、旁路由的关键配置</h2>
+<p>旁路由最容易出错的地方是回程路由。主路由把默认网关指给旁路由之后，旁路由必须知道怎么把回包送回主路由，否则会表现为「能连上但打不开」。</p>
+<p>需要的三样东西：旁路由自身的网关要指向主路由；旁路由的防火墙要允许转发；主路由的 DHCP 里把网关下发给客户端时，DNS 要么一起指给旁路由，要么保持主路由但允许旁路由接管。</p>
+
+<pre class="code"># 旁路由上确认转发已开启
+sysctl net.ipv4.ip_forward
+# 期望输出 net.ipv4.ip_forward = 1
+
+# 确认 NAT 规则存在
+iptables -t nat -L POSTROUTING -n -v
+
+# 从内网机器上测试回程是否正常
+traceroute -n 1.1.1.1</pre>
+<h2>四、转发性能与内存</h2>
+<p>路由器做代理时，真正吃紧的不是 CPU 主频而是单核性能，因为加解密基本是单线程的。百元级设备在几百兆带宽下就会成为瓶颈，表现为「测速上不去但延迟正常」。</p>
+<p>另一个容易被忽略的是内存。规则集和连接表都会占内存，连接数多的时候内存不足会导致随机丢包，症状是偶发性的短时卡顿，很难复现。</p>
+<p>处理方式：把规则集精简到只留必要的几十条，把连接表上限调高一点，并且关掉那些不用的插件。</p>
+
+<h2>五、回滚预案</h2>
+<p>动手前先准备好回滚路径：记下主路由原来的网关和 DNS 设置，把旁路由的网线留出可以随时拔掉的空间，必要时用手机热点临时上网。</p>
+<p>刷机类操作一定要先备份原固件，尤其是原厂固件。很多人是在这一步之后才发现恢复不回去的。</p>
+</div></section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div>
+        <p class="col-title">自由猫 · Ziyoumao</p>
+        <p>自由猫（ziyoumao-cloud.com.cn）面向跨境办公、海外游戏与流媒体访问场景，提供香港、日本、新加坡入口的专线订阅，兼容 Clash、Clash Verge、Shadowrocket、Surge、v2rayN 与 OpenWrt。</p>
+        <p class="small">工单邮箱：support@ziyoumao-cloud.com.cn<br>站点域名：ziyoumao-cloud.com.cn</p>
+      </div>
+      <div><p class="col-title">产品</p><ul>
+        <li><a href="../../download/">全平台下载</a></li>
+        <li><a href="../../features/">功能特性</a></li>
+        <li><a href="../../pricing/">资费套餐</a></li>
+        <li><a href="../../status/">节点状态</a></li>
+      </ul></div>
+      <div><p class="col-title">支持</p><ul>
+        <li><a href="../../guide/">新手接入指南</a></li>
+        <li><a href="../../news/">网络笔记</a></li>
+        <li><a href="../../about/">关于我们</a></li>
+        <li><a href="../../about/#contact">联系我们</a></li>
+      </ul></div>
+      <div><p class="col-title">站点</p><ul>
+        <li><a href="../../sitemap.xml">网站地图</a></li>
+        <li><a href="../../robots.txt">robots.txt</a></li>
+        <li><a href="../../llms.txt">llms.txt</a></li>
+        <li><a href="../../404.html">站点导航</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> 自由猫 ziyoumao-cloud.com.cn　页面所载延迟与测速数据均来自本站运维组自测记录，实际结果随机位与时段浮动。</span>
+      <span><a href="../../sitemap.xml">网站地图</a> · <a href="../../robots.txt">robots</a> · <a href="../../llms.txt">llms</a></span>
+    </div>
+  </div>
+</footer>
+<button class="to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="float-ad" role="complementary" aria-label="悬浮广告">
+  <button class="float-ad-close" type="button" aria-label="关闭悬浮广告">×</button>
+  <a class="float-ad-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+    <span class="float-ad-tag">广告</span>
+    <b>自由猫 · 3 天免费体验</b>
+    <i>专线节点，注册即领 →</i>
+  </a>
+</div>
+<div class="popup-mask" aria-hidden="true"></div>
+<div class="popup-ad" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="../../assets/ad-popup.png" alt="Clash 机场推荐广告" referrerpolicy="no-referrer" data-fb="1" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="../../assets/main.js" defer></script>
+</body>
+</html>

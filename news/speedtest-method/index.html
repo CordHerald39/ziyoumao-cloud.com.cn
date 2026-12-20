@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>为什么你的测速结果没有参考价值 - 自由猫网络笔记</title>
+<meta name="description" content="固定四个变量、连续三天三时段，才谈得上结论。本页汇总相关要点、操作步骤与常见问题，方便快速查阅。本页汇总相关要点、操作步骤与常见问题，方便快速查阅。">
+<meta name="keywords" content="为什么你的测速结果没有参考价值,自由猫,测速方法">
+<meta name="author" content="自由猫官方站点（ziyoumao-cloud.com.cn）">
+<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+<meta name="theme-color" content="#0a1a30">
+<meta name="format-detection" content="telephone=no">
+<link rel="canonical" href="https://ziyoumao-cloud.com.cn/news/speedtest-method/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="自由猫">
+<meta property="og:title" content="为什么你的测速结果没有参考价值 - 自由猫网络笔记">
+<meta property="og:description" content="测速只测了最后一段路径。固定四个变量、连续三天三时段，才谈得上结论。">
+<meta property="og:url" content="https://ziyoumao-cloud.com.cn/news/speedtest-method/">
+<meta property="og:image" content="https://ziyoumao-cloud.com.cn/assets/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="为什么你的测速结果没有参考价值 - 自由猫网络笔记">
+<meta name="twitter:description" content="测速只测了最后一段路径。固定四个变量、连续三天三时段，才谈得上结论。">
+<meta name="twitter:image" content="https://ziyoumao-cloud.com.cn/assets/icon-512.png">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../assets/icon-192.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+<link rel="stylesheet" href="../../assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"为什么你的测速结果没有参考价值","author":{"@type":"Organization","name":"自由猫运维组"},"publisher":{"@type":"Organization","name":"自由猫"},"inLanguage":"zh-CN","mainEntityOfPage":"https://ziyoumao-cloud.com.cn/news/speedtest-method/"}</script>
+</head>
+<body>
+<header class="site-head">
+  <div class="top-ad-bar" role="complementary" aria-label="站点公告">
+  <span class="ad-tag">广告</span>
+  <p class="top-ad-text">新用户注册即可领取 3 天专线体验与 5GB 试用流量，<b>自由猫</b>港日新三地入口同步开放。</p>
+  <a class="top-ad-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">领取体验</a>
+  <button class="top-ad-close" type="button" aria-label="关闭公告">×</button>
+</div>
+  <nav class="nav" aria-label="主导航"><div class="wrap nav-inner">
+    <a class="brand" href="/" aria-label="自由猫官方站点首页"><span class="brand-mark" aria-hidden="true"></span><span class="brand-text">自由猫<i>Ziyoumao</i></span></a>
+    <div class="nav-links" id="navLinks"><a href="/">首页</a><a href="../../features/">功能特性</a><a href="../../pricing/">资费套餐</a><a href="../../download/">下载中心</a><a href="../../status/">节点状态</a><a href="../../guide/">使用教程</a><a href="../../news/">网络笔记</a><a href="../../about/">关于</a></div>
+    <a class="nav-cta" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">免费试用</a>
+    <button class="nav-toggle" type="button" aria-label="展开导航菜单" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+  </div></nav>
+</header>
+<main id="main">
+<div class="page-head"><div class="wrap"><div class="crumb" style="padding-top:0"><a href="/">首页</a> / <a href="../../news/">网络笔记</a> / 测速方法</div><h1>为什么你的测速结果没有参考价值</h1><p>测速只测了最后一段路径。固定四个变量、连续三天三时段，才谈得上结论。</p></div></div><section class="section"><div class="wrap"><p class="note info">「测速不准」是工单里出现频率最高的问题。这篇不讨论哪家快，只讨论怎么测才有可比性，以及为什么大部分测速结果没有意义。</p>
+<h2>一、测速到底在测什么</h2>
+<p>一次完整的测速包含三段路径：本机到本地网关、本地网关到入口、入口到落地点。大多数测速工具只测最后一段，而问题往往出在前两段。</p>
+<p>所以看到「测得比标称慢很多」时，先别急着换节点，先确认前两段是否有问题：本地是否在跑下载、路由器是否已经满载、无线是否连的是 2.4G。</p>
+
+<h2>二、延迟、抖动、丢包，哪个更重要</h2>
+<p>对网页浏览和视频来说，延迟在 200ms 以内基本无感，抖动才是杀手，因为抖动大会触发 TCP 重传。对实时对战游戏来说反过来，延迟直接决定手感，抖动二次之。</p>
+<p>丢包是最能说明问题的指标。哪怕只有 0.5% 的丢包，长连接也会明显变慢，因为每次丢包都要等一个重传超时。而短测速跑十几秒可能完全测不出来。</p>
+<p>所以合理的观测顺序是：先看丢包，再看抖动，最后看延迟。只看延迟数字做决策，等于闭着眼睛开车。</p>
+
+<h2>三、一个可复现的测试流程</h2>
+<p>每次测试前固定四个变量：机位、时段、客户端版本、并发情况。只要有一个变了，两次结果就没有可比性。</p>
+<p>第一次测试取冷启动数据，也就是客户端刚连上立刻测；第二次测试在十分钟后，这时线路已经稳定；第三次测试在晚高峰。三次结果放在一起看趋势，比任何单次数字都有意义。</p>
+
+<pre class="code"># 连续 30 次握手，看延迟分布而不是平均值
+for i in $(seq 30); do
+  curl -o /dev/null -s -w '%{time_connect}\n' https://example.com
+done
+
+# 看丢包：100 个包，统计丢失比例
+ping -c 100 -i 0.2 1.1.1.1 | tail -3</pre>
+<h2>四、为什么晚高峰一定变差</h2>
+<p>晚高峰变差不是线路质量的问题，是物理规律。跨境链路的国际带宽是共享资源，晚八点到十一点是全网最拥塞的时段，任何线路都会比凌晨差。</p>
+<p>判断一条线路好不好，不看它晚高峰的绝对值，看它晚高峰相对于自身的衰减幅度。一条凌晨 30ms、晚高峰 45ms 的线路，实际体验会优于凌晨 20ms、晚高峰 90ms 的线路。</p>
+
+<h2>五、结论怎么下</h2>
+<p>至少记录三天，每天三个时段，共九组数据，再下结论。少于这个量级，你测到的是噪声不是信号。</p>
+<p>另外，不要用单次测速结果去和别的服务做横向对比。不同时间、不同机位、不同目标站点，数字之间没有任何可比性。</p>
+</div></section>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-cols">
+      <div>
+        <p class="col-title">自由猫 · Ziyoumao</p>
+        <p>自由猫（ziyoumao-cloud.com.cn）面向跨境办公、海外游戏与流媒体访问场景，提供香港、日本、新加坡入口的专线订阅，兼容 Clash、Clash Verge、Shadowrocket、Surge、v2rayN 与 OpenWrt。</p>
+        <p class="small">工单邮箱：support@ziyoumao-cloud.com.cn<br>站点域名：ziyoumao-cloud.com.cn</p>
+      </div>
+      <div><p class="col-title">产品</p><ul>
+        <li><a href="../../download/">全平台下载</a></li>
+        <li><a href="../../features/">功能特性</a></li>
+        <li><a href="../../pricing/">资费套餐</a></li>
+        <li><a href="../../status/">节点状态</a></li>
+      </ul></div>
+      <div><p class="col-title">支持</p><ul>
+        <li><a href="../../guide/">新手接入指南</a></li>
+        <li><a href="../../news/">网络笔记</a></li>
+        <li><a href="../../about/">关于我们</a></li>
+        <li><a href="../../about/#contact">联系我们</a></li>
+      </ul></div>
+      <div><p class="col-title">站点</p><ul>
+        <li><a href="../../sitemap.xml">网站地图</a></li>
+        <li><a href="../../robots.txt">robots.txt</a></li>
+        <li><a href="../../llms.txt">llms.txt</a></li>
+        <li><a href="../../404.html">站点导航</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year">2026</span> 自由猫 ziyoumao-cloud.com.cn　页面所载延迟与测速数据均来自本站运维组自测记录，实际结果随机位与时段浮动。</span>
+      <span><a href="../../sitemap.xml">网站地图</a> · <a href="../../robots.txt">robots</a> · <a href="../../llms.txt">llms</a></span>
+    </div>
+  </div>
+</footer>
+<button class="to-top" type="button" aria-label="回到顶部">↑</button>
+<div class="float-ad" role="complementary" aria-label="悬浮广告">
+  <button class="float-ad-close" type="button" aria-label="关闭悬浮广告">×</button>
+  <a class="float-ad-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+    <span class="float-ad-tag">广告</span>
+    <b>自由猫 · 3 天免费体验</b>
+    <i>专线节点，注册即领 →</i>
+  </a>
+</div>
+<div class="popup-mask" aria-hidden="true"></div>
+<div class="popup-ad" role="dialog" aria-modal="false" aria-labelledby="popup-title">
+  <div class="popup-content" role="document">
+    <button class="popup-close" type="button" aria-label="关闭广告">×</button>
+    <span class="popup-ad-label">广告</span>
+    <div class="popup-stack">
+      <a class="popup-link" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer">
+        <p class="popup-title" id="popup-title">Clash 机场推荐</p>
+        <img width="1200" height="300" class="popup-image" src="../../assets/ad-popup.png" alt="Clash 机场推荐广告" referrerpolicy="no-referrer" data-fb="1" fetchpriority="high">
+      </a>
+      <div class="popup-shop-wrap"><a class="popup-shop-btn" href="https://189.24.66.76/register?aff=DjVQGjJK" target="_blank" rel="sponsored noopener noreferrer" aria-label="打开加速器下载页面">加速器下载</a></div>
+    </div>
+  </div>
+</div>
+<script src="../../assets/main.js" defer></script>
+</body>
+</html>
